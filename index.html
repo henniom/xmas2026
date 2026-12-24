@@ -93,7 +93,7 @@ button:focus-visible, .btn:focus-visible { outline: 4px solid var(--blue); outli
 
   <div id="hud" hidden>
     <div class="box" id="sc"><small>Punkte</small><span id="hs">0</span><span id="hm"></span></div>
-    <div class="box" id="clock"><small>Zeit</small><span id="ht">60</span></div>
+    <div class="box" id="clock"><small>Zeit</small><span id="ht">30</span></div>
     <div id="met"><span id="hl">10er-Serie</span><div id="hp"></div></div>
   </div>
 
@@ -834,8 +834,8 @@ const LINES = [
   { who: 'lissy', text: 'Kommt gesund und fröhlich ins neue Jahr!', z: 1.1, L: { la: [-80, -176, -80, -232], ra: [80, -176, 80, -232], brow: .8 }, H: { look: .8, ra: [94, -110, 70, -80] } }
 ];
 const NAMES = { lissy: 'Lissy', henni: 'Henni' };
-const RANKS = [[0, 'Schneeflöckchen'], [500, 'Schneeball-Azubi'], [1300, 'Lawinen-Azubi'], [2400, 'Wichtelschreck'], [3800, 'Eiskalter Profi'], [5500, 'Schneekönig'], [7500, 'Legende von Heiligabend']];
-const GAME_SECONDS = 60;
+const RANKS = [[0, 'Schneeflöckchen'], [250, 'Schneeball-Azubi'], [600, 'Lawinen-Azubi'], [1200, 'Wichtelschreck'], [2000, 'Eiskalter Profi'], [3000, 'Schneekönig'], [4500, 'Legende von Heiligabend']];
+const GAME_SECONDS = 30;
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), cv = $('cv'), ctx = cv.getContext('2d'), cover = $('cover'), ccv = $('ccv'), cctx = ccv.getContext('2d');
@@ -1035,14 +1035,14 @@ function introTap() {
 function stepIntro(dt) {
   sc.t += dt;
   if (state === 'intro') {
-    if (sc.step < 0) { if (sc.t > 1.5) nextLine(); return; }
+    if (sc.step < 0) { if (sc.t > 1.2) nextLine(); return; }
     if (!sc.done) {
-      const before = Math.floor(sc.chars); sc.chars = Math.min(sc.line.length, sc.chars + dt * 27); const n = Math.floor(sc.chars);
+      const before = Math.floor(sc.chars); sc.chars = Math.min(sc.line.length, sc.chars + dt * 35); const n = Math.floor(sc.chars);
       if (n !== before) { bT.textContent = sc.line.slice(0, n); bR.textContent = sc.line.slice(n); if (n % 3 === 0 && sc.line[n - 1] !== ' ') Sound.fx('talk', sc.who); }
       henni.talk = sc.who === 'henni'; lissy.talk = sc.who === 'lissy';
       if (n >= sc.line.length) { bT.textContent = sc.line; bR.textContent = ''; sc.done = true; sc.t = 0; henni.talk = lissy.talk = false; }
-    } else if (sc.t > 1.7 + sc.line.length * .03) nextLine();
-  } else if (state === 'wish') { if (sc.t > 6.5) startGag(); }
+    } else if (sc.t > 1.25 + sc.line.length * .022) nextLine();
+  } else if (state === 'wish') { if (sc.t > 5.2) startGag(); }
   else if (state === 'gag') {
     const a = sc.gag; sc.gag += dt; const b = sc.gag, c = charGeom();
     if (a < .55 && b >= .55) Sound.fx('throw');
@@ -1075,7 +1075,7 @@ function gameBack(g) {
 function newGame() {
   state = 'how'; stage.classList.remove('fin'); dropLayers('i-'); parts = []; pows = []; hush(); storm = 0; $('cta').hidden = $('end').hidden = true; $('hud').hidden = false; $('how').hidden = false;
   G = {
-    time: GAME_SECONDS, el: 0, score: 0, shown: 0, streak: 0, best: 0, meter: 0, hits: 0, elves: [], balls: [], inc: [], decals: [], screen: [], floats: [], spawnT: .3, runT: 6, omaT: 9, turn: 0, th: [0, 0], cd: [0, 0], truck: null, trucks: 0, over: 0, count: 3.2, go: false, spots: [],
+    time: GAME_SECONDS, el: 0, score: 0, shown: 0, streak: 0, best: 0, meter: 0, hits: 0, elves: [], balls: [], inc: [], decals: [], screen: [], floats: [], spawnT: .3, runT: 4, omaT: 6, turn: 0, th: [0, 0], cd: [0, 0], truck: null, trucks: 0, over: 0, count: 3.2, go: false, spots: [],
     layout() {
       const old = this.spots, h = H * .45, hs = .84;
       const win = i => ({ kind: 'win', x: 205 + (HUT_WIN[i][0] + 22) * hs, y: h + (HUT_WIN[i][1] + 40) * hs, s: .44, rect: HUT_WIN[i].map((v, k) => (k < 2 ? (k ? h : 205) : 0) + v * hs), z: 1 });
@@ -1131,7 +1131,7 @@ function hitElf(e, x, y, water) {
     else if (!water && Math.random() < .42) addPow(['PATSCH!', 'ZACK!', 'BÄM!', 'FLATSCH!', 'WUMMS!'][Math.floor(Math.random() * 5)], ex, cy - 36 * s, 34 + 14 * s, .5);
     if (!water && (G.streak === 5 || G.streak === 10 || G.streak === 20)) G.banner = { t: 0, d: 1, s: 'PUNKTE ×' + mult() };
   }
-  if (G.meter >= 10 && !G.truck && !G.over) { if (G.trucks < 3) callTruck(); else { G.meter = 0; G.banner = { t: 0, d: 1, s: 'SERIE! +100' }; addScore(100, W / 2, H * .4, C.yellow); Sound.fx('gold'); } }
+  if (G.meter >= 10 && !G.truck && !G.over) { if (G.trucks < 2) callTruck(); else { G.meter = 0; G.banner = { t: 0, d: 1, s: 'SERIE! +100' }; addScore(100, W / 2, H * .4, C.yellow); Sound.fx('gold'); } }
 }
 function callTruck() { G.meter = 0; G.trucks++; G.screen.forEach(d => d.t = Math.max(d.t, 2.1)); G.truck = { t: 0, x: -230, sweep: W + 30 }; Sound.duck(.16); Sound.fx('siren', 5); G.banner = { t: 0, d: 1.5, s: 'TATÜTATA!' }; G.inc.forEach(b => b.dead = true); }
 function incPos(b) { const p = b.t / b.d, k = p * p; return [lerp(b.x0, b.x1, p), lerp(b.y0, b.y1, p) - Math.sin(p * Math.PI) * 60, lerp(7, 66, k)]; }
@@ -1238,11 +1238,11 @@ function hud(reset) {
 }
 /* ---------- Ergebnis ---------- */
 function finish() {
-  const s = G.score, r = [...RANKS].reverse().find(q => s >= q[0])[1]; let best = 0; try { best = +localStorage.getItem('xmas-best') || 0; } catch (e) { }
-  const rec = s > best; if (rec) try { localStorage.setItem('xmas-best', String(s)); } catch (e) { }
+  const s = G.score, r = [...RANKS].reverse().find(q => s >= q[0])[1]; let best = 0; try { best = +localStorage.getItem('xmas-best-30') || 0; } catch (e) { }
+  const rec = s > best; if (rec) try { localStorage.setItem('xmas-best-30', String(s)); } catch (e) { }
   state = 'end'; stage.classList.add('fin'); dropLayers('g-'); parts = []; pows = []; storm = 0; $('hud').hidden = true; henni.cur.snow = 0; sc.elf = 0;
   Object.assign(cam, { x: W / 2, y: H / 2, z: 1 }); Object.assign(camT, cam);
-  henni.wave = lissy.wave = false; henni.target = { la: [-94, -186, -84, -244], ra: [90, -176, 78, -236], laugh: s >= 1300 ? 1 : 0, mouth: .8 }; lissy.target = { la: [-84, -180, -76, -236], ra: [84, -186, 78, -240], laugh: s >= 1300 ? 1 : 0, mouth: .8 };
+  henni.wave = lissy.wave = false; henni.target = { la: [-94, -186, -84, -244], ra: [90, -176, 78, -236], laugh: s >= 600 ? 1 : 0, mouth: .8 }; lissy.target = { la: [-84, -180, -76, -236], ra: [84, -186, 78, -240], laugh: s >= 600 ? 1 : 0, mouth: .8 };
   $('er').textContent = r; $('eh').textContent = G.hits; $('eb').textContent = G.best; $('ek').textContent = rec ? 'Neuer Rekord!' : 'Dein Rekord: ' + best; $('ek').className = rec ? 'rec new' : 'rec';
   const next = RANKS.find(q => q[0] > s); $('en').textContent = next ? `Noch ${next[0] - s} Punkte bis „${next[1]}“` : 'Mehr geht nicht. Respekt!';
   const url = location.protocol.startsWith('http') ? location.origin + location.pathname.replace(/index\.html$/, '') : 'https://henniom.github.io/xmas2026/';
